@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>國小社會領域 AI 備課島 3D 概念預覽</title>
+  <title>國小社會領域 AI 備課島 v2.0（自學影音導覽版）</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- FontAwesome 6 CDN -->
@@ -860,6 +860,47 @@
       opacity: 1;
       transform: translateX(-50%) translateY(-2px);
     }
+
+    /* ==================== v2.0 自學影音導覽系統樣式 ==================== */
+    .video-embed-box {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #0f172a;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #2d3748;
+      box-shadow: 0 4px 0 #2d3748;
+    }
+
+    .video-embed-box iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .video-pill-card {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .video-pill-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 0 #2d3748;
+    }
+
+    .cinema-tab-active {
+      background: #e11d48 !important;
+      color: #ffffff !important;
+      border-color: #2d3748 !important;
+    }
+
+    .cinema-item-active {
+      background: #fff1f2 !important;
+      border-color: #e11d48 !important;
+      box-shadow: 0 3px 0 #e11d48 !important;
+    }
   </style>
 </head>
 <body>
@@ -881,13 +922,22 @@
         <i class="fa-solid fa-mountain-sun text-xs sm:text-lg"></i>
       </div>
       <div>
-        <div class="hidden sm:block text-[11px] font-black tracking-wider text-amber-700 uppercase">臺灣本島形狀 × 五大地形</div>
+        <div class="hidden sm:flex items-center gap-1.5 text-[11px] font-black tracking-wider text-amber-700 uppercase">
+          <span>臺灣本島形狀 × 五大地形</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-300 text-[9px] font-black tracking-normal">v2.0 自學影音版</span>
+        </div>
         <h1 class="text-xs sm:text-xl font-black text-slate-800 tracking-tight">國小社會領域 AI 備課島</h1>
       </div>
     </div>
 
     <!-- 右上角工具列 (手機端精簡為緊湊按鈕，電腦端完整展示) -->
     <div class="pointer-events-auto flex items-center gap-1 sm:gap-2">
+      <!-- v2.0 登島自學影院按鈕 -->
+      <button id="btn-video-cinema" onclick="openVideoCinemaDrawer()" class="btn-pop px-2 sm:px-3.5 py-1.5 sm:py-2.5 rounded-xl sm:rounded-2xl text-[10px] sm:text-xs font-black text-slate-800 flex items-center gap-1 bg-rose-50 hover:bg-rose-100" title="開啟 15 集社會備課島自學影音導覽館">
+        <i class="fa-brands fa-youtube text-rose-600 text-xs sm:text-base"></i>
+        <span class="hidden sm:inline">自學影院：</span><span id="header-video-progress" class="text-rose-600">0/15</span>
+      </button>
+
       <!-- 通關進度提示按鈕 -->
       <button onclick="toggleProgressInfo()" class="btn-pop px-2 sm:px-3.5 py-1.5 sm:py-2.5 rounded-xl sm:rounded-2xl text-[10px] sm:text-xs font-black text-slate-800 flex items-center gap-1" title="檢視通關解鎖進度">
         <i class="fa-solid fa-trophy text-amber-500 text-xs sm:text-sm"></i>
@@ -1410,6 +1460,67 @@
     </div>
   </div>
 
+  <!-- v2.0 置中大畫面自學影音燈箱 (Lightbox Modal) -->
+  <div id="video-lightbox-modal" onclick="if(event.target === this) closeVideoLightbox();" class="fixed inset-0 z-[60] bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 hidden">
+    <div class="bg-white border-2 border-slate-800 rounded-3xl w-full max-w-3xl shadow-[0_10px_0_#2d3748] overflow-hidden flex flex-col max-h-[92vh]">
+      <!-- 燈箱頁首 -->
+      <div class="px-4 sm:px-6 py-3.5 sm:py-4 bg-rose-50 border-b-2 border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-rose-600 text-white border-2 border-slate-800 shadow-[0_2px_0_#2d3748] flex items-center justify-center shrink-0">
+            <i class="fa-brands fa-youtube text-base"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="lightbox-ep-badge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-600 text-white">EP01</span>
+              <span id="lightbox-duration-badge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-white border border-slate-800 text-slate-700">1:42</span>
+              <span id="lightbox-station-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">站點導覽</span>
+            </div>
+            <h3 id="lightbox-video-title" class="text-sm sm:text-base font-black text-slate-800 truncate mt-0.5">影片標題</h3>
+          </div>
+        </div>
+        <button onclick="closeVideoLightbox()" class="w-9 h-9 rounded-xl border-2 border-slate-800 bg-white hover:bg-slate-100 flex items-center justify-center text-slate-800 shadow-[0_2px_0_#2d3748] shrink-0 transition active:scale-95" title="關閉影片視窗 (ESC)">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+      </div>
+
+      <!-- 燈箱播放器與資訊 -->
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-3.5 bg-white">
+        <div class="video-embed-box">
+          <iframe id="lightbox-iframe" src="" title="社會領域AI備課平台自學影片" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+
+        <div class="p-3 bg-slate-50 border border-slate-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <p id="lightbox-video-summary" class="text-xs text-slate-700 leading-relaxed font-medium"></p>
+          <a id="lightbox-yt-link" href="#" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-1.5 text-[11px] font-black text-rose-600 hover:text-rose-700 bg-white px-2.5 py-1.5 rounded-xl border border-rose-200 hover:border-rose-400 transition">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            <span>在 YouTube 開啟</span>
+          </a>
+        </div>
+
+        <!-- 底部導覽列：上一集 / 標記已看 / 開啟影院 / 下一集 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex items-center gap-2">
+            <button id="lightbox-prev-btn" onclick="stepLightboxVideo(-1)" class="btn-pop px-3 py-2 rounded-xl text-xs font-black text-slate-800 bg-white hover:bg-slate-50 flex items-center gap-1">
+              <i class="fa-solid fa-chevron-left"></i><span>上一集</span>
+            </button>
+            <button id="lightbox-next-btn" onclick="stepLightboxVideo(1)" class="btn-pop px-3 py-2 rounded-xl text-xs font-black text-slate-800 bg-white hover:bg-slate-50 flex items-center gap-1">
+              <span>下一集</span><i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="lightbox-watched-btn" onclick="toggleLightboxWatched()" class="btn-pop px-3 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 bg-emerald-50 text-emerald-800">
+              <i class="fa-solid fa-circle-check"></i><span>已觀看</span>
+            </button>
+            <button onclick="openCinemaFromLightbox()" class="btn-pop px-3 py-2 rounded-xl text-xs font-black bg-amber-400 hover:bg-amber-300 text-slate-900 flex items-center gap-1.5">
+              <i class="fa-solid fa-clapperboard"></i><span>看全部 15 集</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
 
   <!-- JavaScript 互動腳本 -->
   <script>
@@ -1869,6 +1980,7 @@
 
     // 開啟地塊抽屜面板
     function openNodeDrawer(nodeId) {
+      stopDrawerVideoPlayback();
       // 雙軌通關解鎖攔截檢查
       if (nodeId === 'prep-center' && !unlockProgress.corePassed) {
         renderLockedDrawer('prep-center');
@@ -1901,7 +2013,7 @@
         ? 'text-[10px] font-black px-2 py-0.5 rounded-full text-white bg-emerald-600'
         : 'text-[10px] font-black px-2 py-0.5 rounded-full text-amber-900 bg-amber-300';
       title.textContent = data.title;
-      body.innerHTML = data.content;
+      body.innerHTML = data.content + renderStationVideosBlock(nodeId, false);
 
       // 生成操作按鈕（支援依通關條件動態呈現）
       renderDrawerFooter(nodeId);
@@ -2009,6 +2121,7 @@
               <span class="font-bold"><i class="fa-solid fa-circle-info mr-1 text-slate-400"></i>前置挑戰地塊</span>
               <span class="font-black text-indigo-700">【高山】社會領綱天文台</span>
             </div>
+            ${renderStationVideosBlock('prep-center', true)}
           </div>
         `;
 
@@ -2054,6 +2167,7 @@
               <span class="font-bold"><i class="fa-solid fa-circle-info mr-1 text-slate-400"></i>前置挑戰地塊</span>
               <span class="font-black text-lime-700">【丘陵】學習策略加工廠</span>
             </div>
+            ${renderStationVideosBlock('worksheet-forge', true)}
           </div>
         `;
 
@@ -2081,6 +2195,8 @@
 
     // 備課島雙軌通關進度總覽抽屜
     function toggleProgressInfo() {
+      stopDrawerVideoPlayback();
+      activePinId = 'progress-info';
       const header = document.getElementById('drawer-header');
       const icon = document.getElementById('drawer-icon');
       const tag = document.getElementById('drawer-tag');
@@ -2173,9 +2289,11 @@
     }
 
     function closeDrawer() {
+      stopDrawerVideoPlayback();
       document.getElementById('info-drawer').classList.remove('drawer-open');
       document.getElementById('info-drawer').classList.add('drawer-closed');
       document.querySelectorAll('.hotspot-pin').forEach(pin => pin.classList.remove('active'));
+      activePinId = null;
     }
 
     // ==================== 社會領綱天文台：觀星快問快答遊戲邏輯 ====================
@@ -2671,9 +2789,664 @@
       }
     }
 
-    // 頁面初始化：載入通關解鎖進度
-    window.addEventListener('DOMContentLoaded', loadUnlockProgress);
+    // ==================== v2.0 自學影音導覽館與五大地形微課程引擎 ====================
+    const YOUTUBE_PLAYLIST_URL = 'https://youtube.com/playlist?list=PLJ5l3McHH9F0&si=YtCoIj3excnCWBHa';
+    const WATCHED_VIDEOS_STORAGE_KEY = 'social_island_watched_videos_v2';
+
+    const SELF_LEARNING_VIDEOS = [
+      {
+        id: 'overview',
+        code: '完整導覽',
+        title: '社會科AI共備雙平台自學導覽',
+        duration: '19:09',
+        videoId: '6OjdjrUNAmE',
+        module: 'overview',
+        station: 'qa-port',
+        stationLabel: '平原 · 陪伴港',
+        summary: '一次完整串講 108 課綱理念、雙平台備課分工與課堂四學節奏，適合系統性自學與研習共備。'
+      },
+      {
+        id: 'ep01',
+        code: 'EP01',
+        title: '社會課不是背多分 為什麼社會科最適合練思考',
+        duration: '1:42',
+        videoId: '8iC49must0k',
+        module: 'mindset',
+        station: 'core-navigator',
+        stationLabel: '高山 · 領綱天文台',
+        summary: '破除「社會課＝死背」迷思，看見社會科最適合培養高層次思考與探究素養的關鍵優勢。'
+      },
+      {
+        id: 'ep02',
+        code: 'EP02',
+        title: 'AI時代別讓孩子大腦外包 從碎片記憶到主動判斷',
+        duration: '1:23',
+        videoId: 'p5Y9n3atTS0',
+        module: 'mindset',
+        station: 'core-navigator',
+        stationLabel: '高山 · 領綱天文台',
+        summary: '在生成式 AI 時代，教孩子從零碎記憶轉向主動結構化思考與證據判斷。'
+      },
+      {
+        id: 'ep03',
+        code: 'EP03',
+        title: '課都上不完了 哪有時間教學習策略',
+        duration: '1:30',
+        videoId: 'sb6qldsnHg8',
+        module: 'mindset',
+        station: 'inquiry-hills',
+        stationLabel: '丘陵 · 策略加工廠',
+        summary: '回應現場教師最大痛點：如何讓學習策略直接融入進度課堂，不額外吃掉教學節數。'
+      },
+      {
+        id: 'ep04',
+        code: 'EP04',
+        title: '學習單不是隨堂考 素養學習單三要三不',
+        duration: '1:12',
+        videoId: 'D052LoAuivg',
+        module: 'mindset',
+        station: 'inquiry-hills',
+        stationLabel: '丘陵 · 策略加工廠',
+        summary: '掌握素養導向學習單設計黃金準則「三要三不」，讓學習單真正成為思考鷹架。'
+      },
+      {
+        id: 'ep05',
+        code: 'EP05',
+        title: '12大策略怎麼挑 一表對照課文與魚骨圖',
+        duration: '1:45',
+        videoId: '3Djcjbiq9dI',
+        module: 'mindset',
+        station: 'inquiry-hills',
+        stationLabel: '丘陵 · 策略加工廠',
+        summary: '一表秒懂 12 種思維策略如何對應課文結構，包含因果魚骨圖等經典情境挑法。'
+      },
+      {
+        id: 'ep06',
+        code: 'EP06',
+        title: '沒有標準答案怎麼改 三點批閱與四學節奏',
+        duration: '1:04',
+        videoId: 'RTFPGNqfReg',
+        module: 'mindset',
+        station: 'worksheet-forge',
+        stationLabel: '台地 · 學習單廠',
+        summary: '開放式探究學習單怎麼快速批改？學會三點批閱法與課堂四學節奏減輕批改負擔。'
+      },
+      {
+        id: 'ep07',
+        code: 'EP07',
+        title: '開箱AI備課島 五大地形與108課綱秒查',
+        duration: '1:28',
+        videoId: 'Vdj-JS-kzGw',
+        module: 'practice',
+        station: 'core-navigator',
+        stationLabel: '高山 · 領綱天文台',
+        summary: '快速開箱 3D 社會備課島五大地形配置、雙軌闖關邏輯與 108 課綱條目秒查秘訣。'
+      },
+      {
+        id: 'ep08',
+        code: 'EP08',
+        title: '40分鐘不夠用 雙引擎兩節課黃金分工',
+        duration: '1:40',
+        videoId: 'HZt3k8OAtUI',
+        module: 'practice',
+        station: 'prep-center',
+        stationLabel: '盆地 · 提問中心',
+        summary: '拆解如何把「提問平台（引擎一）」與「學習單平台（引擎二）」配成最順暢的兩節課黃金分工。'
+      },
+      {
+        id: 'ep09',
+        code: 'EP09',
+        title: '掃碼登島秘技 探究認知三階梯提問法',
+        duration: '1:03',
+        videoId: 'F--tbRaVc_A',
+        module: 'practice',
+        station: 'prep-center',
+        stationLabel: '盆地 · 提問中心',
+        summary: '認識掃碼登島應用與「事實提取 → 推理解釋 → 批判反思」認知三階梯提問設計法。'
+      },
+      {
+        id: 'ep10',
+        code: 'EP10',
+        title: '引擎一實戰上 雙軌框架與五大山脈範例',
+        duration: '1:43',
+        videoId: '5zQnIR603ng',
+        module: 'practice',
+        station: 'prep-center',
+        stationLabel: '盆地 · 提問中心',
+        summary: '實際示範課本跨頁提問平台（引擎一）操作，以臺灣五大山脈為例演練雙軌探究框架。'
+      },
+      {
+        id: 'ep11',
+        code: 'EP11',
+        title: '引擎一實戰下 三欄板書口語評量與掃碼',
+        duration: '1:04',
+        videoId: 'EMRrpXogwng',
+        module: 'practice',
+        station: 'prep-center',
+        stationLabel: '盆地 · 提問中心',
+        summary: '把引擎一生成的三欄板書結構、口語評量指標與掃碼活動直接帶進教室現場。'
+      },
+      {
+        id: 'ep12',
+        code: 'EP12',
+        title: '引擎二全攻略 三軌輸入12策略到A4列印',
+        duration: '1:58',
+        videoId: 'G3OLv1o54rQ',
+        module: 'practice',
+        station: 'worksheet-forge',
+        stationLabel: '台地 · 學習單廠',
+        summary: '手把手帶看素養學習單生成平台（引擎二）：三軌輸入、挑選 12 策略到一鍵 A4 精美列印。'
+      },
+      {
+        id: 'ep13',
+        code: 'EP13',
+        title: '上機前排雷檢查站 AI審核與20分鐘演練',
+        duration: '1:16',
+        videoId: 'VE8gs5NHKZI',
+        module: 'action',
+        station: 'qa-port',
+        stationLabel: '平原 · 陪伴港',
+        summary: '實際上課前必看！檢查 AI 生成內容常見盲點與 20 分鐘備課演練檢核清單。'
+      },
+      {
+        id: 'ep14',
+        code: 'EP14',
+        title: '明天就能開始的三個小行動 教學共勉',
+        duration: '1:07',
+        videoId: 'BgT_yZggbQ8',
+        module: 'action',
+        station: 'qa-port',
+        stationLabel: '平原 · 陪伴港',
+        summary: '不必一次到位！從明天這三個低門檻小行動開始，穩健踏出 AI 素養備課第一步。'
+      }
+    ];
+
+    const VIDEO_MODULES = [
+      { key: 'all', label: '全部 (15)' },
+      { key: 'overview', label: '完整導覽' },
+      { key: 'mindset', label: '理念策略 (EP01-06)' },
+      { key: 'practice', label: '雙引擎實戰 (EP07-12)' },
+      { key: 'action', label: '排雷與行動 (EP13-14)' }
+    ];
+
+    const STATION_VIDEO_CONFIG = {
+      'core-navigator': {
+        heading: '本站 1 分鐘自學短片（觀星前導）',
+        subtext: '答題前先花 1 分鐘掌握 108 課綱思維與備課島開箱攻略：',
+        themeBg: 'bg-indigo-50/90',
+        themeBorder: 'border-indigo-300',
+        themeTitle: 'text-indigo-950',
+        badgeBg: 'bg-indigo-600 text-white',
+        videoIds: ['ep07', 'ep01', 'ep02']
+      },
+      'prep-center': {
+        heading: '引擎一實戰微課程（1～2 分鐘即看即用）',
+        subtext: '開啟提問平台前，點開對應短片直接看五大山脈與三欄板書示範：',
+        themeBg: 'bg-amber-50/90',
+        themeBorder: 'border-amber-300',
+        themeTitle: 'text-amber-950',
+        badgeBg: 'bg-amber-500 text-slate-900',
+        videoIds: ['ep08', 'ep09', 'ep10', 'ep11'],
+        lockedVideoIds: ['ep07', 'ep08']
+      },
+      'inquiry-hills': {
+        heading: '本站 1 分鐘自學短片（策略速測小抄）',
+        subtext: '12 大策略怎麼挑？先看 1 分鐘精華再挑戰 5 題工匠速測：',
+        themeBg: 'bg-lime-50/90',
+        themeBorder: 'border-lime-300',
+        themeTitle: 'text-lime-950',
+        badgeBg: 'bg-lime-600 text-white',
+        videoIds: ['ep05', 'ep03', 'ep04']
+      },
+      'worksheet-forge': {
+        heading: '引擎二實戰與批閱攻略（1～2 分鐘）',
+        subtext: '從三軌輸入、12 策略到 A4 列印與開放學習單三點批閱一次搞懂：',
+        themeBg: 'bg-emerald-50/90',
+        themeBorder: 'border-emerald-300',
+        themeTitle: 'text-emerald-950',
+        badgeBg: 'bg-emerald-600 text-white',
+        videoIds: ['ep12', 'ep06'],
+        lockedVideoIds: ['ep05', 'ep12']
+      },
+      'qa-port': {
+        heading: '共備放映港：完整導覽 × 排雷檢查 × 行動共勉',
+        subtext: '無論是新手一次看懂 19 分鐘總覽，或上機前 1 分鐘排雷檢查都在這裡：',
+        themeBg: 'bg-sky-50/90',
+        themeBorder: 'border-sky-300',
+        themeTitle: 'text-sky-950',
+        badgeBg: 'bg-sky-600 text-white',
+        videoIds: ['overview', 'ep13', 'ep14']
+      }
+    };
+
+    let watchedVideoIds = new Set();
+    let activeCinemaVideoId = 'overview';
+    let activeCinemaFilter = 'all';
+    let lightboxCurrentVideoId = null;
+    let lightboxContextList = SELF_LEARNING_VIDEOS.map(v => v.id);
+
+    function getVideoById(id) {
+      return SELF_LEARNING_VIDEOS.find(v => v.id === id) || SELF_LEARNING_VIDEOS[0];
+    }
+
+    function buildYouTubeEmbedUrl(ytVideoId, autoplay = false) {
+      const autoParam = autoplay ? '&autoplay=1' : '';
+      return `https://www.youtube-nocookie.com/embed/${ytVideoId}?rel=0&modestbranding=1${autoParam}`;
+    }
+
+    function buildYouTubeWatchUrl(ytVideoId) {
+      return `https://www.youtube.com/watch?v=${ytVideoId}&list=PLJ5l3McHH9F0`;
+    }
+
+    function loadWatchedVideos() {
+      try {
+        const saved = localStorage.getItem(WATCHED_VIDEOS_STORAGE_KEY);
+        if (saved) {
+          const arr = JSON.parse(saved);
+          if (Array.isArray(arr)) {
+            watchedVideoIds = new Set(arr);
+          }
+        }
+      } catch (e) {
+        console.warn('無法讀取自學影片觀看進度：', e);
+      }
+      updateVideoProgressUI();
+    }
+
+    function saveWatchedVideos() {
+      try {
+        localStorage.setItem(WATCHED_VIDEOS_STORAGE_KEY, JSON.stringify(Array.from(watchedVideoIds)));
+      } catch (e) {
+        console.warn('無法儲存自學影片觀看進度：', e);
+      }
+      updateVideoProgressUI();
+    }
+
+    function markVideoWatched(id) {
+      if (!watchedVideoIds.has(id)) {
+        watchedVideoIds.add(id);
+        saveWatchedVideos();
+      }
+    }
+
+    function toggleVideoWatched(id) {
+      if (watchedVideoIds.has(id)) {
+        watchedVideoIds.delete(id);
+      } else {
+        watchedVideoIds.add(id);
+      }
+      saveWatchedVideos();
+      if (activePinId === 'video-cinema') {
+        renderCinemaActiveMeta();
+        renderCinemaList();
+      }
+      updateLightboxWatchedButton();
+    }
+
+    function resetWatchedVideos() {
+      watchedVideoIds.clear();
+      saveWatchedVideos();
+      if (activePinId === 'video-cinema') {
+        openVideoCinemaDrawer(activeCinemaVideoId, activeCinemaFilter);
+      }
+    }
+
+    function updateVideoProgressUI() {
+      const count = watchedVideoIds.size;
+      const total = SELF_LEARNING_VIDEOS.length;
+      const headerEl = document.getElementById('header-video-progress');
+      if (headerEl) {
+        headerEl.textContent = `${count}/${total}`;
+        headerEl.className = count === total ? 'text-emerald-600' : 'text-rose-600';
+      }
+      const statusEl = document.getElementById('drawer-status');
+      if (activePinId === 'video-cinema' && statusEl) {
+        statusEl.textContent = count === total ? '全 15 集已完成' : `已觀看 ${count} / ${total} 集`;
+      }
+    }
+
+    function stopDrawerVideoPlayback() {
+      const cinemaFrame = document.getElementById('cinema-drawer-iframe');
+      if (cinemaFrame) {
+        cinemaFrame.src = 'about:blank';
+      }
+    }
+
+    // 方案 2：生成五大地形站點專屬微課程卡片區塊
+    function renderStationVideosBlock(nodeId, isLocked) {
+      const cfg = STATION_VIDEO_CONFIG[nodeId];
+      if (!cfg) return '';
+
+      const ids = isLocked ? (cfg.lockedVideoIds || cfg.videoIds.slice(0, 2)) : cfg.videoIds;
+      const videos = ids.map(id => getVideoById(id));
+      const contextArg = encodeURIComponent(JSON.stringify(ids));
+
+      return `
+        <div class="mt-4 p-3.5 ${cfg.themeBg} border-2 ${cfg.themeBorder} rounded-2xl space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-xs font-black ${cfg.themeTitle} flex items-center gap-1.5">
+                <i class="fa-brands fa-youtube text-rose-600 text-sm"></i>
+                <span>${isLocked ? '闖關前先看 1 分鐘暖身短片' : cfg.heading}</span>
+              </div>
+              <p class="text-[11px] text-slate-600 leading-relaxed mt-0.5">${isLocked ? '先快速看 1 分鐘短片了解概念，去前置站點闖關更順手！' : cfg.subtext}</p>
+            </div>
+            <button onclick="openVideoCinemaDrawer('${videos[0].id}')" class="shrink-0 text-[10px] font-black text-rose-700 hover:text-rose-900 bg-white px-2 py-1 rounded-lg border border-rose-300 shadow-2xs transition">
+              全15集 →
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            ${videos.map(v => {
+              const watched = watchedVideoIds.has(v.id);
+              return `
+                <button onclick="openVideoLightbox('${v.id}', JSON.parse(decodeURIComponent('${contextArg}')))" class="video-pill-card w-full text-left p-2.5 rounded-xl bg-white border-2 border-slate-800/80 hover:border-slate-900 flex items-center justify-between gap-2.5">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-8 h-8 rounded-xl bg-rose-50 border border-rose-300 text-rose-600 flex items-center justify-center shrink-0">
+                      <i class="fa-solid fa-play text-xs ml-0.5"></i>
+                    </span>
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-[10px] font-black px-1.5 py-0.5 rounded-md ${cfg.badgeBg}">${v.code}</span>
+                        <span class="text-[10px] font-bold text-slate-500"><i class="fa-regular fa-clock mr-0.5"></i>${v.duration}</span>
+                        ${watched ? '<span class="text-[10px] font-black text-emerald-600"><i class="fa-solid fa-circle-check mr-0.5"></i>已看</span>' : ''}
+                      </div>
+                      <div class="text-xs font-black text-slate-800 truncate mt-0.5">${v.title}</div>
+                    </div>
+                  </div>
+                  <span class="text-[10px] font-black text-rose-600 shrink-0 px-2 py-1 rounded-lg bg-rose-50">播放</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // 方案 1：開啟右上角「登島自學影院」抽屜
+    function openVideoCinemaDrawer(initialVideoId, initialFilter) {
+      stopDrawerVideoPlayback();
+      if (initialVideoId) activeCinemaVideoId = initialVideoId;
+      if (initialFilter) activeCinemaFilter = initialFilter;
+
+      activePinId = 'video-cinema';
+      document.querySelectorAll('.hotspot-pin').forEach(pin => pin.classList.remove('active'));
+
+      const header = document.getElementById('drawer-header');
+      const icon = document.getElementById('drawer-icon');
+      const tag = document.getElementById('drawer-tag');
+      const status = document.getElementById('drawer-status');
+      const title = document.getElementById('drawer-title');
+      const body = document.getElementById('drawer-body');
+      const footer = document.getElementById('drawer-footer');
+
+      const v = getVideoById(activeCinemaVideoId);
+      const count = watchedVideoIds.size;
+      const total = SELF_LEARNING_VIDEOS.length;
+
+      header.className = 'p-6 border-b-2 border-slate-800 flex items-start justify-between bg-rose-50';
+      icon.className = 'fa-solid fa-clapperboard text-rose-600';
+      tag.textContent = '15 集自學影音導覽館';
+      status.textContent = count === total ? '全 15 集已完成' : `已觀看 ${count} / ${total} 集`;
+      status.className = count === total
+        ? 'text-[10px] font-black px-2 py-0.5 rounded-full text-white bg-emerald-600'
+        : 'text-[10px] font-black px-2 py-0.5 rounded-full text-white bg-rose-600';
+      title.textContent = '登島自學影院';
+
+      body.innerHTML = `
+        <div class="space-y-4">
+          <!-- 內嵌 16:9 播放器卡片 -->
+          <div class="space-y-2.5">
+            <div class="video-embed-box">
+              <iframe id="cinema-drawer-iframe" src="${buildYouTubeEmbedUrl(v.videoId, false)}" title="${v.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+
+            <!-- 正在播放資訊卡 -->
+            <div id="cinema-active-meta" class="p-3 bg-rose-50/70 border-2 border-rose-200 rounded-2xl space-y-2">
+              <!-- 由 renderCinemaActiveMeta 動態渲染 -->
+            </div>
+          </div>
+
+          <!-- 分類過濾膠囊 -->
+          <div class="flex flex-wrap gap-1.5" id="cinema-filter-tabs">
+            ${VIDEO_MODULES.map(m => `
+              <button onclick="setCinemaFilter('${m.key}')" id="cinema-tab-${m.key}" class="px-2.5 py-1 rounded-xl text-[11px] font-black border-2 border-slate-300 bg-white text-slate-700 hover:border-slate-800 transition ${activeCinemaFilter === m.key ? 'cinema-tab-active' : ''}">
+                ${m.label}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- 集數清單（固定由 完整導覽 + EP01 -> EP14 正序排列） -->
+          <div id="cinema-video-list" class="space-y-2">
+            <!-- 由 renderCinemaList 動態渲染 -->
+          </div>
+        </div>
+      `;
+
+      footer.innerHTML = `
+        <a href="${YOUTUBE_PLAYLIST_URL}" target="_blank" rel="noopener noreferrer" class="btn-pop w-full py-2.5 rounded-2xl font-black text-center text-xs bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center gap-2">
+          <i class="fa-brands fa-youtube text-sm"></i>前往 YouTube 完整播放清單（新分頁）
+        </a>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="resetWatchedVideos()" class="btn-pop py-2 rounded-xl font-bold text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 flex items-center justify-center gap-1">
+            <i class="fa-solid fa-rotate-left"></i>重設觀看紀錄
+          </button>
+          <button onclick="closeDrawer()" class="btn-pop py-2 rounded-xl font-black text-xs bg-slate-200 hover:bg-slate-300 text-slate-800">
+            關閉影院
+          </button>
+        </div>
+      `;
+
+      renderCinemaActiveMeta();
+      renderCinemaList();
+
+      document.getElementById('info-drawer').classList.remove('drawer-closed');
+      document.getElementById('info-drawer').classList.add('drawer-open');
+    }
+
+    function renderCinemaActiveMeta() {
+      const box = document.getElementById('cinema-active-meta');
+      if (!box) return;
+      const v = getVideoById(activeCinemaVideoId);
+      const watched = watchedVideoIds.has(v.id);
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-600 text-white">${v.code}</span>
+            <span class="text-[10px] font-bold text-slate-600"><i class="fa-regular fa-clock mr-0.5"></i>${v.duration}</span>
+            <button onclick="openNodeDrawer('${v.station}')" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-white border border-slate-300 hover:border-slate-800 text-slate-700 transition" title="前往此集對應的島嶼地形站點">
+              <i class="fa-solid fa-location-dot text-amber-500 mr-0.5"></i>${v.stationLabel}
+            </button>
+          </div>
+          <button onclick="openVideoLightbox('${v.id}', SELF_LEARNING_VIDEOS.map(item => item.id))" class="shrink-0 text-[10px] font-black px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white flex items-center gap-1 transition" title="切換至大畫面燈箱觀看">
+            <i class="fa-solid fa-expand"></i><span>放大看</span>
+          </button>
+        </div>
+        <div class="text-xs font-black text-slate-900 leading-snug">${v.title}</div>
+        <p class="text-[11px] text-slate-600 leading-relaxed">${v.summary}</p>
+        <div class="flex items-center justify-between pt-1 border-t border-rose-200/80">
+          <button onclick="toggleVideoWatched('${v.id}')" class="text-[11px] font-black px-2.5 py-1 rounded-lg border transition flex items-center gap-1 ${watched ? 'bg-emerald-100 border-emerald-400 text-emerald-800' : 'bg-white border-slate-300 text-slate-700 hover:border-emerald-500'}">
+            <i class="fa-solid ${watched ? 'fa-circle-check text-emerald-600' : 'fa-circle-plus text-slate-400'}"></i>
+            <span>${watched ? '已完成觀看' : '標記已看完'}</span>
+          </button>
+          <a href="${buildYouTubeWatchUrl(v.videoId)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-rose-600 hover:underline flex items-center gap-1">
+            <span>YouTube 原頁</span><i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+          </a>
+        </div>
+      `;
+    }
+
+    function setCinemaFilter(moduleKey) {
+      activeCinemaFilter = moduleKey;
+      VIDEO_MODULES.forEach(m => {
+        const btn = document.getElementById(`cinema-tab-${m.key}`);
+        if (btn) {
+          btn.classList.toggle('cinema-tab-active', m.key === moduleKey);
+        }
+      });
+      renderCinemaList();
+    }
+
+    function selectCinemaVideo(id) {
+      activeCinemaVideoId = id;
+      markVideoWatched(id);
+      const v = getVideoById(id);
+      const frame = document.getElementById('cinema-drawer-iframe');
+      if (frame) {
+        frame.src = buildYouTubeEmbedUrl(v.videoId, true);
+        frame.title = v.title;
+      }
+      renderCinemaActiveMeta();
+      renderCinemaList();
+      const drawerBody = document.getElementById('drawer-body');
+      if (drawerBody) drawerBody.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCinemaList() {
+      const container = document.getElementById('cinema-video-list');
+      if (!container) return;
+
+      const filtered = activeCinemaFilter === 'all'
+        ? SELF_LEARNING_VIDEOS
+        : SELF_LEARNING_VIDEOS.filter(v => v.module === activeCinemaFilter);
+
+      container.innerHTML = filtered.map(v => {
+        const isActive = v.id === activeCinemaVideoId;
+        const watched = watchedVideoIds.has(v.id);
+        return `
+          <div onclick="selectCinemaVideo('${v.id}')" class="video-pill-card cursor-pointer p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-800 transition flex items-start justify-between gap-2.5 ${isActive ? 'cinema-item-active' : ''}">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-xl ${isActive ? 'bg-rose-600 text-white' : (watched ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600')} border border-slate-800/30 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid ${isActive ? 'fa-volume-high text-xs' : (watched ? 'fa-check text-xs' : 'fa-play text-xs ml-0.5')}"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[10px] font-black px-1.5 py-0.5 rounded-md ${v.module === 'overview' ? 'bg-amber-400 text-slate-900' : 'bg-slate-800 text-white'}">${v.code}</span>
+                  <span class="text-[10px] font-bold text-slate-500">${v.duration}</span>
+                  <span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">${v.stationLabel}</span>
+                  ${isActive ? '<span class="text-[10px] font-black text-rose-600">● 播放中</span>' : ''}
+                </div>
+                <div class="text-xs font-black text-slate-800 leading-snug mt-1">${v.title}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 置中影音燈箱控制邏輯
+    function openVideoLightbox(videoId, contextListIds) {
+      stopDrawerVideoPlayback();
+      lightboxContextList = Array.isArray(contextListIds) && contextListIds.length > 0
+        ? contextListIds
+        : SELF_LEARNING_VIDEOS.map(v => v.id);
+      lightboxCurrentVideoId = videoId;
+      markVideoWatched(videoId);
+
+      const v = getVideoById(videoId);
+      const modal = document.getElementById('video-lightbox-modal');
+      const iframe = document.getElementById('lightbox-iframe');
+      const epBadge = document.getElementById('lightbox-ep-badge');
+      const durBadge = document.getElementById('lightbox-duration-badge');
+      const stBadge = document.getElementById('lightbox-station-badge');
+      const titleEl = document.getElementById('lightbox-video-title');
+      const summaryEl = document.getElementById('lightbox-video-summary');
+      const ytLink = document.getElementById('lightbox-yt-link');
+
+      if (epBadge) epBadge.textContent = v.code;
+      if (durBadge) durBadge.textContent = v.duration;
+      if (stBadge) stBadge.textContent = v.stationLabel;
+      if (titleEl) titleEl.textContent = v.title;
+      if (summaryEl) summaryEl.textContent = v.summary;
+      if (ytLink) ytLink.href = buildYouTubeWatchUrl(v.videoId);
+      if (iframe) iframe.src = buildYouTubeEmbedUrl(v.videoId, true);
+
+      updateLightboxNavButtons();
+      updateLightboxWatchedButton();
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeVideoLightbox() {
+      const modal = document.getElementById('video-lightbox-modal');
+      const iframe = document.getElementById('lightbox-iframe');
+      if (iframe) iframe.src = 'about:blank';
+      if (modal) modal.classList.add('hidden');
+      // 若目前開啟的是地形站點抽屜，同步刷新「已看」勾勾（但不重設正在答題的測驗）
+      if (activePinId && activePinId !== 'core-navigator' && activePinId !== 'inquiry-hills' && activePinId !== 'video-cinema' && activePinId !== 'progress-info') {
+        openNodeDrawer(activePinId);
+      } else if (activePinId === 'video-cinema') {
+        openVideoCinemaDrawer(lightboxCurrentVideoId || activeCinemaVideoId, activeCinemaFilter);
+      }
+    }
+
+    function stepLightboxVideo(delta) {
+      if (!lightboxCurrentVideoId) return;
+      const idx = lightboxContextList.indexOf(lightboxCurrentVideoId);
+      if (idx === -1) return;
+      const nextIdx = idx + delta;
+      if (nextIdx >= 0 && nextIdx < lightboxContextList.length) {
+        openVideoLightbox(lightboxContextList[nextIdx], lightboxContextList);
+      }
+    }
+
+    function updateLightboxNavButtons() {
+      const prevBtn = document.getElementById('lightbox-prev-btn');
+      const nextBtn = document.getElementById('lightbox-next-btn');
+      const idx = lightboxContextList.indexOf(lightboxCurrentVideoId);
+      if (prevBtn) {
+        const disabled = idx <= 0;
+        prevBtn.disabled = disabled;
+        prevBtn.classList.toggle('opacity-40', disabled);
+        prevBtn.classList.toggle('cursor-not-allowed', disabled);
+      }
+      if (nextBtn) {
+        const disabled = idx === -1 || idx >= lightboxContextList.length - 1;
+        nextBtn.disabled = disabled;
+        nextBtn.classList.toggle('opacity-40', disabled);
+        nextBtn.classList.toggle('cursor-not-allowed', disabled);
+      }
+    }
+
+    function updateLightboxWatchedButton() {
+      const btn = document.getElementById('lightbox-watched-btn');
+      if (!btn || !lightboxCurrentVideoId) return;
+      const watched = watchedVideoIds.has(lightboxCurrentVideoId);
+      btn.className = `btn-pop px-3 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 ${watched ? 'bg-emerald-100 text-emerald-900' : 'bg-white text-slate-700'}`;
+      btn.innerHTML = `<i class="fa-solid ${watched ? 'fa-circle-check text-emerald-600' : 'fa-circle-plus text-slate-400'}"></i><span>${watched ? '已觀看' : '標記已看'}</span>`;
+    }
+
+    function toggleLightboxWatched() {
+      if (!lightboxCurrentVideoId) return;
+      toggleVideoWatched(lightboxCurrentVideoId);
+    }
+
+    function openCinemaFromLightbox() {
+      const targetId = lightboxCurrentVideoId || 'overview';
+      const modal = document.getElementById('video-lightbox-modal');
+      const iframe = document.getElementById('lightbox-iframe');
+      if (iframe) iframe.src = 'about:blank';
+      if (modal) modal.classList.add('hidden');
+      openVideoCinemaDrawer(targetId, 'all');
+    }
+
+    // 支援 ESC 鍵快速關閉影音燈箱
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const modal = document.getElementById('video-lightbox-modal');
+        if (modal && !modal.classList.contains('hidden')) {
+          closeVideoLightbox();
+        }
+      }
+    });
+
+    // 頁面初始化：載入通關解鎖進度與自學影音觀看紀錄
+    window.addEventListener('DOMContentLoaded', () => {
+      loadUnlockProgress();
+      loadWatchedVideos();
+    });
     loadUnlockProgress();
+    loadWatchedVideos();
   </script>
 </body>
 </html>
