@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>國小社會領域 AI 備課島 v2.0（自學影音導覽版）</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1485,7 +1486,7 @@
 
       <!-- 燈箱播放器與資訊 -->
       <div class="p-4 sm:p-5 overflow-y-auto space-y-3.5 bg-white">
-        <div class="video-embed-box">
+        <div id="lightbox-player-container" class="video-embed-box">
           <iframe id="lightbox-iframe" src="" title="社會領域AI備課平台自學影片" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
         </div>
 
@@ -3029,9 +3030,48 @@
       return SELF_LEARNING_VIDEOS.find(v => v.id === id) || SELF_LEARNING_VIDEOS[0];
     }
 
+    function isLocalFileProtocol() {
+      return window.location.protocol === 'file:';
+    }
+
     function buildYouTubeEmbedUrl(ytVideoId, autoplay = false) {
-      const autoParam = autoplay ? '&autoplay=1' : '';
-      return `https://www.youtube-nocookie.com/embed/${ytVideoId}?rel=0&modestbranding=1${autoParam}`;
+      const params = new URLSearchParams({
+        rel: '0',
+        playsinline: '1'
+      });
+      if (autoplay) params.set('autoplay', '1');
+      if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+        params.set('origin', window.location.origin);
+      }
+      return `https://www.youtube.com/embed/${ytVideoId}?${params.toString()}`;
+    }
+
+    function buildLocalFileFallbackHtml(v) {
+      const thumbUrl = `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`;
+      const watchUrl = buildYouTubeWatchUrl(v.videoId);
+      return `
+        <a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="group absolute inset-0 flex flex-col items-center justify-center bg-slate-900 overflow-hidden">
+          <img src="${thumbUrl}" alt="${v.title}" class="absolute inset-0 w-full h-full object-cover opacity-55 group-hover:opacity-70 group-hover:scale-105 transition duration-300" />
+          <div class="relative z-10 flex flex-col items-center text-center px-4 gap-2">
+            <span class="w-14 h-14 rounded-2xl bg-rose-600 group-hover:bg-rose-500 text-white border-2 border-white shadow-lg flex items-center justify-center transition transform group-hover:scale-110">
+              <i class="fa-solid fa-play text-xl ml-1"></i>
+            </span>
+            <span class="px-3 py-1 rounded-full bg-slate-900/90 text-white text-xs font-black border border-white/30">
+              點擊前往 YouTube 觀看（${v.code} · ${v.duration}）
+            </span>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-400/95 text-slate-900 text-[10px] font-black shadow-xs">
+              本機檔案（file://）受 YouTube 安全政策限制無法內嵌，請使用 GitHub 線上版即可直接內嵌播放
+            </span>
+          </div>
+        </a>
+      `;
+    }
+
+    function buildPlayerBoxInnerHtml(v, iframeId, autoplay = false) {
+      if (isLocalFileProtocol()) {
+        return buildLocalFileFallbackHtml(v);
+      }
+      return `<iframe id="${iframeId}" src="${buildYouTubeEmbedUrl(v.videoId, autoplay)}" title="${v.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
     }
 
     function buildYouTubeWatchUrl(ytVideoId) {
@@ -3197,8 +3237,8 @@
         <div class="space-y-4">
           <!-- 內嵌 16:9 播放器卡片 -->
           <div class="space-y-2.5">
-            <div class="video-embed-box">
-              <iframe id="cinema-drawer-iframe" src="${buildYouTubeEmbedUrl(v.videoId, false)}" title="${v.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            <div id="cinema-player-container" class="video-embed-box">
+              ${buildPlayerBoxInnerHtml(v, 'cinema-drawer-iframe', false)}
             </div>
 
             <!-- 正在播放資訊卡 -->
@@ -3292,10 +3332,9 @@
       activeCinemaVideoId = id;
       markVideoWatched(id);
       const v = getVideoById(id);
-      const frame = document.getElementById('cinema-drawer-iframe');
-      if (frame) {
-        frame.src = buildYouTubeEmbedUrl(v.videoId, true);
-        frame.title = v.title;
+      const container = document.getElementById('cinema-player-container');
+      if (container) {
+        container.innerHTML = buildPlayerBoxInnerHtml(v, 'cinema-drawer-iframe', true);
       }
       renderCinemaActiveMeta();
       renderCinemaList();
@@ -3346,7 +3385,7 @@
 
       const v = getVideoById(videoId);
       const modal = document.getElementById('video-lightbox-modal');
-      const iframe = document.getElementById('lightbox-iframe');
+      const playerContainer = document.getElementById('lightbox-player-container');
       const epBadge = document.getElementById('lightbox-ep-badge');
       const durBadge = document.getElementById('lightbox-duration-badge');
       const stBadge = document.getElementById('lightbox-station-badge');
@@ -3360,7 +3399,7 @@
       if (titleEl) titleEl.textContent = v.title;
       if (summaryEl) summaryEl.textContent = v.summary;
       if (ytLink) ytLink.href = buildYouTubeWatchUrl(v.videoId);
-      if (iframe) iframe.src = buildYouTubeEmbedUrl(v.videoId, true);
+      if (playerContainer) playerContainer.innerHTML = buildPlayerBoxInnerHtml(v, 'lightbox-iframe', true);
 
       updateLightboxNavButtons();
       updateLightboxWatchedButton();
